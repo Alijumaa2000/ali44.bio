@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sunbula Academy | Dev.Env</title>
+    <meta name="theme-color" content="#0d1117">
+
+    <!-- Fonts: Cairo (Arabic), Fira Code (Programming Font) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&family=Fira+Code:wght@400;500;700&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================
+           1. DEV THEME VARIABLES (One Dark Pro Inspired)
+           ========================================= */
+        :root {
+            --bg-body: #0d1117;       /* GitHub Dark Dimmed */
+            --bg-card: #161b22;
+            --border: #30363d;
+            --text-main: #c9d1d9;
+            
+            /* Syntax Colors */
+            --syntax-purple: #c678dd; /* Keywords (const, function) */
+            --syntax-blue: #61afef;   /* Variables / Functions */
+            --syntax-green: #98c379;  /* Strings */
+            --syntax-gold: #e5c07b;   /* Classes / Types */
+            --syntax-gray: #7f848e;   /* Comments */
+            --syntax-red: #e06c75;    /* Tags */
+
+            --font-ui: 'Cairo', sans-serif;
+            --font-code: 'Fira Code', monospace;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; outline: none; }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            font-family: var(--font-ui);
+            overflow-x: hidden;
+            line-height: 1.6;
+        }
+
+        /* خلفية المربعات (Grid Pattern) */
+        .dev-bg {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(255, 255, 255, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px);
+            background-size: 40px 40px;
+            pointer-events: none; z-index: -1;
+        }
+
+        /* =========================================
+           2. HEADER (TERMINAL STYLE)
+           ========================================= */
+        header {
+            padding: 60px 20px;
+            text-align: center;
+            border-bottom: 1px solid var(--border);
+            background: rgba(13, 17, 23, 0.95);
+        }
+
+        .terminal-badge {
+            display: inline-block;
+            background: #000;
+            border: 1px solid var(--border);
+            padding: 8px 16px;
+            border-radius: 6px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            color: var(--syntax-gray);
+            margin-bottom: 20px;
+        }
+        .blink { animation: blinker 1s linear infinite; }
+        @keyframes blinker { 50% { opacity: 0; } }
+
+        h1 {
+            font-size: clamp(2rem, 5vw, 4rem);
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #fff;
+        }
+        
+        .code-tag { color: var(--syntax-blue); font-family: var(--font-code); opacity: 0.7; font-size: 0.6em; vertical-align: middle; }
+
+        .subtitle {
+            font-family: var(--font-code);
+            color: var(--syntax-green);
+            font-size: 1.1rem;
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* زر اللغة */
+        .lang-switch {
+            position: absolute; top: 20px; left: 20px;
+            background: var(--bg-card); border: 1px solid var(--border);
+            color: var(--syntax-purple); padding: 8px 15px;
+            font-family: var(--font-code); font-size: 0.9rem;
+            cursor: pointer; border-radius: 6px; transition: 0.3s;
+        }
+        .lang-switch:hover { border-color: var(--syntax-purple); background: rgba(198, 120, 221, 0.1); }
+
+        /* =========================================
+           3. MAIN GRID (CODE BLOCKS)
+           ========================================= */
+        .container { max-width: 1600px; margin: 0 auto; padding: 40px 20px; }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+            gap: 30px;
+        }
+
+        .dev-card {
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            overflow: hidden;
+            transition: transform 0.3s, box-shadow 0.3s;
+            display: flex; flex-direction: column;
+        }
+
+        .dev-card:hover {
+            transform: translateY(-5px);
+            border-color: var(--syntax-blue);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+        }
+
+        /* شريط العنوان (VS Code Tab) */
+        .tab-bar {
+            background: #090c10;
+            padding: 8px 15px;
+            display: flex; align-items: center; gap: 10px;
+            border-bottom: 1px solid var(--border);
+            font-family: var(--font-code); font-size: 0.8rem;
+        }
+        .icon-js { color: var(--syntax-gold); font-weight: bold; }
+        .file-name { color: var(--text-main); opacity: 0.8; }
+
+        /* الصورة */
+        .img-view {
+            width: 100%; height: 220px; overflow: hidden;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+        .img-view img {
+            width: 100%; height: 100%; object-fit: cover;
+            filter: brightness(0.9); transition: 0.5s;
+        }
+        .dev-card:hover .img-view img { transform: scale(1.1); filter: brightness(1.1); }
+
+        /* منطقة الكود (الوصف) */
+        .code-area {
+            padding: 15px;
+            font-family: var(--font-code);
+            font-size: 0.85rem;
+            background: #111418;
+            flex-grow: 1;
+        }
+
+        .line { display: flex; gap: 10px; margin-bottom: 4px; }
+        .ln { color: #444; min-width: 20px; text-align: right; user-select: none; }
+        
+        .keyword { color: var(--syntax-purple); }
+        .func { color: var(--syntax-blue); font-weight: bold; font-size: 1rem; }
+        .string { color: var(--syntax-green); line-height: 1.6; display: block; margin-top: 5px; }
+        .comment { color: var(--syntax-gray); font-style: italic; }
+
+        /* =========================================
+           4. FOOTER & CONTACT
+           ========================================= */
+        footer {
+            margin-top: 60px; padding: 40px; border-top: 1px solid var(--border);
+            text-align: center; color: var(--syntax-gray); font-family: var(--font-code);
+        }
+
+        /* زر واتساب العائم (Command Style) */
+        .cmd-btn {
+            position: fixed; bottom: 30px; right: 30px;
+            background: #000; border: 1px solid var(--syntax-green);
+            color: var(--syntax-green); padding: 12px 25px;
+            border-radius: 5px; text-decoration: none;
+            font-family: var(--font-code); font-weight: bold;
+            display: flex; align-items: center; gap: 10px;
+            box-shadow: 0 0 10px rgba(152, 195, 121, 0.1);
+            transition: 0.3s; z-index: 100;
+        }
+        .cmd-btn:hover {
+            background: rgba(152, 195, 121, 0.1);
+            transform: translateY(-3px);
+            box-shadow: 0 0 20px rgba(152, 195, 121, 0.3);
+        }
+        .dot-status { width: 8px; height: 8px; background: var(--syntax-green); border-radius: 50%; }
+
+    </style>
+</head>
+<body dir="rtl">
+
+    <div class="dev-bg"></div>
+
+    <button class="lang-switch" onclick="toggleLang()">switch_lang()</button>
+
+    <header>
+        <div class="terminal-badge">
+            <span style="color: var(--syntax-purple)">root</span>@<span style="color: var(--syntax-blue)">sunbula</span>:~$ ./init.sh <span class="blink">_</span>
+        </div>
+        <h1>
+            <span class="code-tag">&lt;h1&gt;</span>
+            أكاديمية سنبلة الدولية للتدريب والتطوير
+            <span class="code-tag">&lt;/h1&gt;</span>
+        </h1>
+        <p class="subtitle" id="header-desc">
+            "نحو بيئة تدريبية تعتمد على الكود النظيف والرؤية المستقبلية"
+        </p>
+    </header>
+
+    <main class="container">
+        <div class="grid" id="grid-container">
+            <!-- سيتم توليد الكروت هنا -->
+        </div>
+    </main>
+
+    <footer>
+        <p id="footer-text">/* © 2026 Sunbula Academy - All Rights Reserved */</p>
+        <p style="margin-top: 5px;">
+            <span class="keyword">const</span> <span style="color: var(--syntax-gold)">Developer</span> = <span class="string">"Ali Al-Jabouri"</span>;
+        </p>
+    </footer>
+
+    <a href="https://wa.me/9647828307442" target="_blank" class="cmd-btn">
+        <div class="dot-status blink"></div>
+        $ connect --whatsapp
+    </a>
+
+    <script>
+        // --- قاعدة البيانات (Data Source) ---
+        const db = [
+            { 
+                img: "https://l.top4top.io/p_3585qcqyi0.jpg", 
+                ar: {t: "التميز_في_التدريب", d: "بيئة تعليمية متكاملة تواكب أحدث الأساليب، ندمج فيها النظري بالعملي لضمان أقصى استفادة."}, 
+                en: {t: "Training_Excellence", d: "Integrated learning environment with latest methods, merging theory with practice."} 
+            },
+            { 
+                img: "https://a.top4top.io/p_3585043il1.jpg", 
+                ar: {t: "بناء_القدرات", d: "الاستثمار في رأس المال البشري هو الركيزة الأساسية للنمو المستدام في أي مؤسسة ناجحة."}, 
+                en: {t: "Capacity_Building", d: "Investing in human capital is the cornerstone of sustainable growth for any successful org."} 
+            },
+            { 
+                img: "https://b.top4top.io/p_3585ubxxy2.jpg", 
+                ar: {t: "احترافية_وجودة", d: "برامجنا مصممة بدقة متناهية وفق أعلى معايير الجودة العالمية (ISO) لضمان التميز."}, 
+                en: {t: "Pro_Quality", d: "Our programs are meticulously designed according to the highest global quality standards (ISO)."} 
+            },
+            { 
+                img: "https://c.top4top.io/p_3585ojk753.jpg", 
+                ar: {t: "رؤية_مستقبلية", d: "نستشرف المستقبل ونعد الكوادر البشرية لمواجهة تحديات سوق العمل المتغير بمرونة."}, 
+                en: {t: "Future_Vision", d: "We foresee the future and prepare human cadres to face market challenges with flexibility."} 
+            },
+            { 
+                img: "https://d.top4top.io/p_3585wyrm74.jpg", 
+                ar: {t: "تطوير_مستمر", d: "حلقة لا نهائية من التعلم والتحسين، تضمن للمتدرب البقاء في مقدمة المنافسة دائماً."}, 
+                en: {t: "Continuous_Dev", d: "An endless loop of learning and improvement ensuring the trainee stays ahead of competition."} 
+            },
+            { 
+                img: "https://e.top4top.io/p_3585zpzw25.jpg", 
+                ar: {t: "تعليم_مبتكر", d: "توظيف التكنولوجيا الحديثة والذكاء الاصطناعي لتقديم تجربة تدريبية تفاعلية وغير تقليدية."}, 
+                en: {t: "Innovative_Edu", d: "Utilizing modern tech and AI to provide an interactive and unconventional training experience."} 
+            },
+            { 
+                img: "https://f.top4top.io/p_35856cjh86.jpg", 
+                ar: {t: "ريادة_عالمية", d: "نطاق عمل يتجاوز الحدود المحلية، مع اعتماد مناهج عالمية تناسب كافة الثقافات."}, 
+                en: {t: "Global_Lead", d: "Scope beyond local borders, adopting global curricula suitable for all cultures."} 
+            },
+            { 
+                img: "https://g.top4top.io/p_3585a98ke7.jpg", 
+                ar: {t: "التعلم_التفاعلي", d: "ورش عمل تطبيقية ومحاكاة للواقع تجعل من المتدرب شريكاً في صنع المعرفة لا مجرد متلقٍ."}, 
+                en: {t: "Interactive_Learn", d: "Applied workshops and simulation make the trainee a partner in creating knowledge."} 
+            },
+            { 
+                img: "https://h.top4top.io/p_35854613s8.jpg", 
+                ar: {t: "إبداع_مستمر", d: "تحفيز التفكير الإبداعي والخروج عن المألوف هو جوهر العملية التدريبية لدينا."}, 
+                en: {t: "Constant_Creativity", d: "Stimulating creative thinking and thinking out of the box is the core of our training."} 
+            },
+            { 
+                img: "https://h.top4top.io/p_3585dl2959.jpg", 
+                ar: {t: "تميز_قيادي", d: "برامج متخصصة لصناعة قادة المستقبل وتزويدهم بأدوات الإدارة الحديثة وصنع القرار."}, 
+                en: {t: "Leadership_Elite", d: "Specialized programs to create future leaders equipped with modern management tools."} 
+            },
+            { 
+                img: "https://g.top4top.io/p_3586151jv0.jpg", 
+                ar: {t: "تأثير_ملموس", d: "نركز على النتائج؛ برامجنا مصممة لتحدث فرقاً حقيقياً في الأداء الشخصي والمؤسسي."}, 
+                en: {t: "Tangible_Impact", d: "Focus on results; our programs are designed to make a real difference in performance."} 
+            },
+            { 
+                img: "https://h.top4top.io/p_35867k1ea1.jpg", 
+                ar: {t: "ابتكار_بلا_حدود", d: "لا سقف لطموحاتنا في دمج أحدث التقنيات الرقمية لخدمة العملية التعليمية."}, 
+                en: {t: "Limitless_Innov", d: "No ceiling to our ambitions in integrating the latest digital tech for education."} 
+            },
+            { 
+                img: "https://i.top4top.io/p_3586uqlfo2.jpg", 
+                ar: {t: "تعليم_عالمي", d: "نلتزم بالبروتوكولات الدولية في التدريب، مما يمنح شهاداتنا مصداقية وقوة في كل مكان."}, 
+                en: {t: "Global_Edu", d: "We adhere to international protocols, giving our certificates credibility everywhere."} 
+            },
+            { 
+                img: "https://j.top4top.io/p_3586pt4xs3.jpg", 
+                ar: {t: "مهارات_المستقبل", d: "تجهيز الشباب بمهارات القرن الـ21: البرمجة، التحليل، المرونة، والتفكير النقدي."}, 
+                en: {t: "Future_Skills", d: "Equipping youth with 21st-century skills: coding, analysis, agility, and critical thinking."} 
+            },
+            { 
+                img: "https://k.top4top.io/p_3586zyddr4.jpg", 
+                ar: {t: "نمو_مستدام", d: "برامج تدعم الاستدامة والتطوير طويل الأمد للموارد البشرية والمؤسسات."}, 
+                en: {t: "Sustainable_Growth", d: "Programs supporting sustainability and long-term development for HR and orgs."} 
+            },
+            { 
+                img: "https://l.top4top.io/p_3586c6rs45.jpg", 
+                ar: {t: "تميز_رقمي", d: "قيادة التحول الرقمي وتمكين المؤسسات من استخدام التكنولوجيا لتعظيم الكفاءة."}, 
+                en: {t: "Digital_Excellence", d: "Leading digital transformation and enabling orgs to use tech for max efficiency."} 
+            },
+            { 
+                img: "https://a.top4top.io/p_3586icinh6.jpg", 
+                ar: {t: "تعليم_مخصص", d: "حلول تدريبية مفصلة حسب احتياجات كل فرد أو مؤسسة لضمان أقصى فاعلية."}, 
+                en: {t: "Custom_Edu", d: "Tailored training solutions per individual or org needs to ensure max effectiveness."} 
+            },
+            { 
+                img: "https://b.top4top.io/p_3586ev3217.jpg", 
+                ar: {t: "خبرة_عالمية", d: "نقل أفضل الممارسات والتجارب الدولية ووضعها بين يدي المتدرب المحلي."}, 
+                en: {t: "Global_Expertise", d: "Transferring best international practices and experiences to the local trainee."} 
+            },
+            { 
+                img: "https://c.top4top.io/p_3586941yp8.jpg", 
+                ar: {t: "حلول_مبتكرة", d: "نقدم مقاربات جديدة وغير تقليدية لحل المشكلات الإدارية والتقنية المعقدة."}, 
+                en: {t: "Innovative_Sols", d: "Providing new and unconventional approaches to solve complex admin and tech problems."} 
+            },
+            { 
+                img: "https://d.top4top.io/p_35866dktr9.jpg", 
+                ar: {t: "جودة_عالية", d: "سياسة صارمة في مراقبة الجودة لضمان أن كل دورة تدريبية تحقق أهدافها بدقة."}, 
+                en: {t: "Top_Quality", d: "Strict quality control policy ensuring every training course meets its goals precisely."} 
+            },
+            { 
+                img: "https://a.top4top.io/p_3586mz3l30.jpg", 
+                ar: {t: "استراتيجية", d: "بناء الخطط الاستراتيجية بعيدة المدى هو مفتاح النجاح الذي نعلمه لمتدربينا."}, 
+                en: {t: "Strategy", d: "Building long-term strategic plans is the key to success we teach our trainees."} 
+            }
+        ];
+
+        let lang = 'ar';
+
+        function render() {
+            const root = document.getElementById('grid-container');
+            root.innerHTML = '';
+            
+            // تحديث الاتجاه والنصوص
+            document.body.dir = lang === 'ar' ? 'rtl' : 'ltr';
+            document.getElementById('header-desc').innerText = lang === 'ar' 
+                ? '"نحو بيئة تدريبية تعتمد على الكود النظيف والرؤية المستقبلية"' 
+                : '"Towards a training environment based on clean code and future vision"';
+
+            db.forEach((item, idx) => {
+                const content = item[lang];
+                // تنسيق العنوان كدالة برمجية
+                const funcName = content.t.replace(/\s+/g, '_'); 
+                
+                const card = document.createElement('div');
+                card.className = 'dev-card';
+                card.innerHTML = `
+                    <div class="tab-bar">
+                        <span class="icon-js">JS</span>
+                        <span class="file-name">module_${idx + 1}.jsx</span>
+                    </div>
+                    <div class="img-view">
+                        <img src="${item.img}" loading="lazy" alt="${content.t}">
+                    </div>
+                    <div class="code-area">
+                        <div class="line">
+                            <span class="ln">1</span>
+                            <span>
+                                <span class="keyword">function</span> 
+                                <span class="func">${funcName}</span>() {
+                            </span>
+                        </div>
+                        <div class="line">
+                            <span class="ln">2</span>
+                            <span style="padding-inline-start: 15px;">
+                                <span class="comment">/**</span>
+                            </span>
+                        </div>
+                        <div class="line">
+                            <span class="ln">3</span>
+                            <span style="padding-inline-start: 15px;">
+                                <span class="comment"> * ${content.d}</span>
+                            </span>
+                        </div>
+                        <div class="line">
+                            <span class="ln">4</span>
+                            <span style="padding-inline-start: 15px;">
+                                <span class="comment"> */</span>
+                            </span>
+                        </div>
+                        <div class="line">
+                            <span class="ln">5</span>
+                            <span>}</span>
+                        </div>
+                    </div>
+                `;
+                root.appendChild(card);
+            });
+        }
+
+        function toggleLang() {
+            lang = lang === 'ar' ? 'en' : 'ar';
+            render();
+        }
+
+        // تشغيل أولي
+        render();
+
+    </script>
+</body>
+</html>
